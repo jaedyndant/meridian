@@ -74,7 +74,7 @@ function App() {
   return (
     <>
       <Nav />
-      <DepthCounter />
+      {location.pathname === '/meridian/' || location.pathname === '/meridian' || location.pathname === '/' ? <DepthCounter /> : null}
       <AnimatePresence mode="wait">
         <Routes location={location} key={location.pathname}>
           <Route path="/" element={<AnimatedPage><Home /></AnimatedPage>} />

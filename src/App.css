@@ -8,7 +8,7 @@
   --color-bg-deep: #0a1628;
   --color-cyan: #00E5FF;
   --color-text: #F0F4F8;
-  --color-dim: #6B7F99;
+  --color-dim: #8FA3B8;
   --color-card-bg: #0d1b2a;
   --color-card-border: rgba(0, 229, 255, 0.1);
   --font-display: 'Playfair Display', Georgia, serif;
@@ -108,7 +108,10 @@ button {
   color: var(--color-dim);
   position: relative;
   transition: color 0.3s;
-  padding-bottom: 4px;
+  padding: 12px 8px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
 }
 
 .nav__link::after {
@@ -173,7 +176,7 @@ button {
   height: 100vh;
   background: rgba(10, 22, 40, 0.98);
   backdrop-filter: blur(30px);
-  padding: 120px 3rem 3rem;
+  padding: 100px 3rem 2rem;
   transform: translateX(100%);
   transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
   z-index: 999;
@@ -324,7 +327,7 @@ button {
    ============================================ */
 
 .section {
-  padding: clamp(4rem, 10vw, 8rem) clamp(1.5rem, 4vw, 4rem);
+  padding: clamp(3rem, 6vw, 5rem) clamp(1.5rem, 4vw, 4rem);
   max-width: 1400px;
   margin: 0 auto;
 }
@@ -473,7 +476,7 @@ button {
    ============================================ */
 
 .editorial-stats {
-  padding: clamp(4rem, 10vw, 8rem) clamp(1.5rem, 4vw, 4rem);
+  padding: clamp(3rem, 6vw, 5rem) clamp(1.5rem, 4vw, 4rem);
   max-width: 900px;
   margin: 0 auto;
 }
@@ -687,7 +690,7 @@ button {
    ============================================ */
 
 .timeline {
-  padding: clamp(4rem, 10vw, 8rem) clamp(1.5rem, 4vw, 4rem);
+  padding: clamp(3rem, 6vw, 5rem) clamp(1.5rem, 4vw, 4rem);
   max-width: 900px;
   margin: 0 auto;
 }
@@ -997,10 +1000,10 @@ button {
 }
 
 .contact-detail__label {
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--color-dim);
+  color: var(--color-cyan);
   margin-bottom: 0.3rem;
 }
 
