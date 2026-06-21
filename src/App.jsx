@@ -7,6 +7,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Nav from './components/Nav'
 import Footer from './components/Footer'
 import DepthCounter from './components/DepthCounter'
+import OceanCreatures from './components/OceanCreatures'
 import Home from './pages/Home'
 import Expeditions from './pages/Expeditions'
 import Research from './pages/Research'
@@ -75,6 +76,7 @@ function App() {
     <>
       <Nav />
       {location.pathname === '/meridian/' || location.pathname === '/meridian' || location.pathname === '/' ? <DepthCounter /> : null}
+      {location.pathname === '/meridian/' || location.pathname === '/meridian' || location.pathname === '/' ? <OceanCreatures /> : null}
       <AnimatePresence mode="wait">
         <Routes location={location} key={location.pathname}>
           <Route path="/" element={<AnimatedPage><Home /></AnimatedPage>} />

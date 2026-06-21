@@ -216,15 +216,27 @@ button {
   right: 2rem;
   z-index: 900;
   font-family: var(--font-body);
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+}
+
+.depth-counter__zone {
+  font-size: 0.6rem;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(0, 229, 255, 0.35);
+}
+
+.depth-counter__value {
   font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.2em;
   color: var(--color-cyan);
   opacity: 0.6;
-  pointer-events: none;
-}
-
-.depth-counter__value {
   font-variant-numeric: tabular-nums;
 }
 
@@ -1109,4 +1121,136 @@ button {
   background: rgba(0, 229, 255, 0.06);
   margin: 0;
   border: none;
+}
+
+/* ============================================
+   OCEAN CREATURES
+   ============================================ */
+
+.ocean-creatures {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ocean-creature {
+  position: absolute;
+  top: var(--creature-y, 50vh);
+  width: var(--creature-size, 80px);
+  opacity: 0;
+  transition: opacity 1.2s ease;
+  pointer-events: none;
+}
+
+.ocean-creature--visible {
+  opacity: 1;
+}
+
+/* Swimming right — starts off-screen left, crosses to right */
+.ocean-creature--right {
+  animation: swimRight var(--creature-speed, 20s) linear infinite;
+}
+
+/* Swimming left — starts off-screen right, crosses to left */
+.ocean-creature--left {
+  animation: swimLeft var(--creature-speed, 20s) linear infinite;
+}
+
+/* Floating — gentle drift and bob (jellyfish, bioluminescence) */
+.ocean-creature--float {
+  animation: creatureFloat var(--creature-speed, 30s) ease-in-out infinite;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.ocean-creature__inner {
+  animation: creatureBob 4s ease-in-out infinite;
+}
+
+.ocean-creature__inner svg {
+  width: 100%;
+  height: auto;
+}
+
+/* Creature label — shows zone depth, subtle */
+.ocean-creature__label {
+  display: block;
+  font-size: 0.55rem;
+  font-family: var(--font-body);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(0, 229, 255, 0.25);
+  text-align: center;
+  margin-top: 0.25rem;
+  white-space: nowrap;
+}
+
+/* Anglerfish lure glow */
+.anglerfish-lure {
+  animation: lureGlow 2s ease-in-out infinite;
+}
+
+/* Bioluminescent dots */
+.biolum-dot {
+  animation: biolumPulse 3s ease-in-out infinite;
+}
+
+.biolum-dot:nth-child(2n) { animation-delay: 0.5s; }
+.biolum-dot:nth-child(3n) { animation-delay: 1s; }
+.biolum-dot:nth-child(4n) { animation-delay: 1.5s; }
+.biolum-dot:nth-child(5n) { animation-delay: 2s; }
+
+@keyframes swimRight {
+  0% { left: -15%; }
+  100% { left: 115%; }
+}
+
+@keyframes swimLeft {
+  0% { right: -15%; left: auto; }
+  100% { right: 115%; left: auto; }
+}
+
+@keyframes creatureFloat {
+  0% { transform: translateX(-50%) translateY(0); }
+  25% { transform: translateX(-40%) translateY(-15px); }
+  50% { transform: translateX(-55%) translateY(5px); }
+  75% { transform: translateX(-45%) translateY(-10px); }
+  100% { transform: translateX(-50%) translateY(0); }
+}
+
+@keyframes creatureBob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(1deg); }
+}
+
+@keyframes lureGlow {
+  0%, 100% { opacity: 0.5; r: 1.5; }
+  50% { opacity: 1; r: 3; }
+}
+
+@keyframes biolumPulse {
+  0%, 100% { opacity: 0.15; }
+  50% { opacity: 0.6; }
+}
+
+/* Jellyfish tentacle sway */
+.ocean-creature:nth-child(3) .ocean-creature__inner {
+  animation: jellyfishPulse 3s ease-in-out infinite;
+}
+
+@keyframes jellyfishPulse {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-8px) scaleY(0.95); }
+}
+
+/* Mobile — slightly smaller creatures */
+@media (max-width: 768px) {
+  .ocean-creature {
+    --creature-size: calc(var(--creature-size, 80px) * 0.65) !important;
+  }
+  .ocean-creature__label {
+    display: none;
+  }
 }
