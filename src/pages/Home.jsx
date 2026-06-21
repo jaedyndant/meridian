@@ -12,24 +12,129 @@ const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)
 
 export default function Home() {
   const heroImageRef = useRef(null)
+  const heroContentRef = useRef(null)
+  const wordRevealSectionRef = useRef(null)
+  const stickyCardsRef = useRef(null)
+  const editorialRef = useRef(null)
 
   useEffect(() => {
-    if (prefersReducedMotion || !heroImageRef.current) return
+    if (prefersReducedMotion) return
 
-    const tween = gsap.to(heroImageRef.current, {
-      yPercent: 30,
-      ease: 'none',
-      scrollTrigger: {
-        trigger: '.hero',
+    const triggers = []
+    const tweens = []
+
+    // Hero parallax image
+    if (heroImageRef.current) {
+      const t = gsap.to(heroImageRef.current, {
+        yPercent: 30,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '.hero',
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true,
+        },
+      })
+      tweens.push(t)
+      if (t.scrollTrigger) triggers.push(t.scrollTrigger)
+    }
+
+    // Hero content fade out on scroll
+    if (heroContentRef.current) {
+      const t = gsap.to(heroContentRef.current, {
+        opacity: 0,
+        y: -80,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '.hero',
+          start: 'top top',
+          end: '80% top',
+          scrub: true,
+        },
+      })
+      tweens.push(t)
+      if (t.scrollTrigger) triggers.push(t.scrollTrigger)
+    }
+
+    // Word reveal pinning
+    if (wordRevealSectionRef.current) {
+      const st = ScrollTrigger.create({
+        trigger: wordRevealSectionRef.current,
         start: 'top top',
-        end: 'bottom top',
-        scrub: true,
-      },
-    })
+        end: '+=150vh',
+        pin: true,
+        pinSpacing: true,
+      })
+      triggers.push(st)
+    }
+
+    // Sticky cards scrubbed reveal
+    if (stickyCardsRef.current) {
+      const cards = stickyCardsRef.current.querySelectorAll('.sticky-card')
+      cards.forEach((card) => {
+        const t = gsap.fromTo(card, {
+          scale: 0.92,
+          opacity: 0.5,
+        }, {
+          scale: 1,
+          opacity: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: card,
+            start: 'top 85%',
+            end: 'top 40%',
+            scrub: true,
+          },
+        })
+        tweens.push(t)
+        if (t.scrollTrigger) triggers.push(t.scrollTrigger)
+      })
+    }
+
+    // Editorial stats counter animation
+    if (editorialRef.current) {
+      const highlights = editorialRef.current.querySelectorAll('.stat-highlight')
+      highlights.forEach((el) => {
+        const text = el.textContent
+        // Extract numeric value
+        const match = text.match(/([\d,.]+)/)
+        if (!match) return
+
+        const numStr = match[1]
+        const numVal = parseFloat(numStr.replace(/,/g, ''))
+        const hasDecimal = numStr.includes('.')
+        const decimalPlaces = hasDecimal ? numStr.split('.')[1].length : 0
+        const prefix = text.substring(0, text.indexOf(numStr))
+        const suffix = text.substring(text.indexOf(numStr) + numStr.length)
+
+        const obj = { val: 0 }
+        const t = gsap.to(obj, {
+          val: numVal,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 80%',
+            end: 'top 30%',
+            scrub: true,
+          },
+          onUpdate: () => {
+            let formatted
+            if (hasDecimal) {
+              formatted = obj.val.toFixed(decimalPlaces)
+            } else {
+              formatted = Math.round(obj.val).toLocaleString()
+            }
+            el.textContent = prefix + formatted + suffix
+          },
+        })
+        tweens.push(t)
+        if (t.scrollTrigger) triggers.push(t.scrollTrigger)
+      })
+    }
 
     return () => {
-      tween.scrollTrigger?.kill()
-      tween.kill()
+      triggers.forEach((st) => st.kill())
+      tweens.forEach((tw) => tw.kill())
     }
   }, [])
 
@@ -45,7 +150,7 @@ export default function Home() {
           />
         </div>
         <div className="hero__overlay" />
-        <div className="hero__content">
+        <div className="hero__content" ref={heroContentRef}>
           <h1 className="hero__title">MERIDIAN</h1>
           <p className="hero__subtitle">Deep Ocean Research Institute</p>
         </div>
@@ -56,16 +161,20 @@ export default function Home() {
       </section>
 
       {/* WORD REVEAL */}
-      <WordReveal
-        text="We go where light ends. Below 200 metres, the ocean becomes another world entirely — one we have spent twelve years learning to read."
-      />
+      <div ref={wordRevealSectionRef} className="word-reveal-pin-wrapper">
+        <WordReveal
+          text="We go where light ends. Below 200 metres, the ocean becomes another world entirely -- one we have spent twelve years learning to read."
+        />
+      </div>
 
       {/* STICKY CARDS */}
-      <StickyCards />
+      <div ref={stickyCardsRef}>
+        <StickyCards />
+      </div>
 
       {/* EDITORIAL STATS */}
       <ScrollReveal>
-        <div className="editorial-stats">
+        <div className="editorial-stats" ref={editorialRef}>
           <p className="editorial-stats__text">
             Over <strong className="stat-highlight">12 years</strong> of continuous deep-ocean research from our base in Bergen, the Meridian team has completed{' '}
             <strong className="stat-highlight">847 research dives</strong> across three ocean basins. Our scientists have contributed to{' '}

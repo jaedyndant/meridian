@@ -1,69 +1,83 @@
 import { useEffect, useRef, useState } from 'react'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-
-gsap.registerPlugin(ScrollTrigger)
 
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-const DEPTH_ZONES = [
-  { depth: 0, label: 'Epipelagic — Sunlight Zone' },
-  { depth: 200, label: 'Mesopelagic — Twilight Zone' },
-  { depth: 1000, label: 'Bathypelagic — Midnight Zone' },
-  { depth: 4000, label: 'Abyssopelagic — The Abyss' },
+const MAX_DEPTH = 4500
+
+const ZONES = [
+  { min: 0, max: 200, name: 'EPIPELAGIC' },
+  { min: 200, max: 1000, name: 'MESOPELAGIC' },
+  { min: 1000, max: 4000, name: 'BATHYPELAGIC' },
+  { min: 4000, max: Infinity, name: 'ABYSSOPELAGIC' },
 ]
 
-function getZoneLabel(depth) {
-  for (let i = DEPTH_ZONES.length - 1; i >= 0; i--) {
-    if (depth >= DEPTH_ZONES[i].depth) return DEPTH_ZONES[i].label
+function getZone(depth) {
+  for (let i = ZONES.length - 1; i >= 0; i--) {
+    if (depth >= ZONES[i].min) return ZONES[i].name
   }
-  return 'Surface'
+  return ZONES[0].name
 }
 
 export default function DepthCounter() {
-  const [depth, setDepth] = useState(0)
+  const [displayDepth, setDisplayDepth] = useState(0)
+  const [zone, setZone] = useState('EPIPELAGIC')
+  const [zoneFade, setZoneFade] = useState(true)
   const depthRef = useRef(0)
-  const displayRef = useRef(null)
+  const targetRef = useRef(0)
   const rafRef = useRef(null)
+  const prevZoneRef = useRef('EPIPELAGIC')
 
   useEffect(() => {
     if (prefersReducedMotion) return
 
-    // Smooth interpolation — lerp toward target depth
-    let targetDepth = 0
+    function onScroll() {
+      const scrollHeight = document.documentElement.scrollHeight - window.innerHeight
+      const progress = scrollHeight > 0 ? window.scrollY / scrollHeight : 0
+      targetRef.current = Math.round(progress * MAX_DEPTH)
+    }
 
-    const trigger = ScrollTrigger.create({
-      trigger: document.documentElement,
-      start: 'top top',
-      end: 'bottom bottom',
-      scrub: 0.3,
-      onUpdate: (self) => {
-        targetDepth = Math.round(self.progress * 4500)
-      },
-    })
+    window.addEventListener('scroll', onScroll, { passive: true })
 
     function animate() {
-      // Lerp: smoothly approach target
-      depthRef.current += (targetDepth - depthRef.current) * 0.08
+      depthRef.current += (targetRef.current - depthRef.current) * 0.08
       const rounded = Math.round(depthRef.current)
-      setDepth(rounded)
+      setDisplayDepth(rounded)
+
+      const newZone = getZone(rounded)
+      if (newZone !== prevZoneRef.current) {
+        setZoneFade(false)
+        setTimeout(() => {
+          setZone(newZone)
+          setZoneFade(true)
+        }, 200)
+        prevZoneRef.current = newZone
+      }
+
       rafRef.current = requestAnimationFrame(animate)
     }
     rafRef.current = requestAnimationFrame(animate)
 
     return () => {
-      trigger.kill()
+      window.removeEventListener('scroll', onScroll)
       if (rafRef.current) cancelAnimationFrame(rafRef.current)
     }
   }, [])
 
-  const zone = getZoneLabel(depth)
+  if (prefersReducedMotion) return null
 
   return (
-    <div className="depth-counter" ref={displayRef}>
-      <span className="depth-counter__zone">{zone}</span>
+    <div className="depth-counter" aria-hidden="true">
+      <span
+        className="depth-counter__zone"
+        style={{
+          opacity: zoneFade ? 1 : 0,
+          transition: 'opacity 0.2s ease',
+        }}
+      >
+        {zone}
+      </span>
       <span className="depth-counter__value">
-        {String(depth).padStart(4, '0')}m
+        {String(displayDepth).padStart(4, '0')}m
       </span>
     </div>
   )
