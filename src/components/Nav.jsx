@@ -13,16 +13,19 @@ export default function Nav() {
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const location = useLocation()
+  const [prevPathname, setPrevPathname] = useState(location.pathname)
+
+  // Close the mobile menu on any route change, including browser back/forward
+  if (location.pathname !== prevPathname) {
+    setPrevPathname(location.pathname)
+    setMobileOpen(false)
+  }
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50)
     window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
-
-  useEffect(() => {
-    setMobileOpen(false)
-  }, [location.pathname])
 
   return (
     <>

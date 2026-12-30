@@ -104,7 +104,6 @@ export default function MarineSnow() {
         p.y += p.speed - velocity * 0.8
 
         // Horizontal wobble
-        const wobble = Math.sin(time * p.driftFreq + p.driftOffset) * p.driftAmp * 0.02
         const drawX = p.x + Math.sin(time * p.driftFreq + p.driftOffset) * p.driftAmp
 
         // Wrap around
