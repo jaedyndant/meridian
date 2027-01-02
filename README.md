@@ -46,3 +46,12 @@ The dev server prints its URL, by default <http://localhost:5173/meridian/>.
 | `npm run build` | Build for production into `dist/` |
 | `npm run preview` | Serve the production build locally |
 | `npm run lint` | Run ESLint |
+
+## Base path
+
+The site is served from `/meridian/`, not from the domain root. The path is set in two places that have to match:
+
+- `base: '/meridian/'` in `vite.config.js`, used for asset URLs
+- `basename="/meridian"` on `BrowserRouter` in `src/main.jsx`, used for routes
+
+To host the site at a different path, change both. Routing happens in the browser, so the host also has to return `index.html` for unknown paths under `/meridian/`. Otherwise, opening a page such as `/meridian/research` directly gives a 404.
