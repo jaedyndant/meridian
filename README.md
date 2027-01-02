@@ -26,3 +26,23 @@ Routes are defined in `src/App.jsx`.
 - Plain CSS in `src/App.css`
 
 Smooth scrolling and the scroll animations are turned off when the visitor has `prefers-reduced-motion` enabled.
+
+## Development
+
+Requires Node.js 20.19+, 22.13+ or 24+.
+
+```sh
+git clone https://github.com/jaedyndant/meridian.git
+cd meridian
+npm ci
+npm run dev
+```
+
+The dev server prints its URL, by default <http://localhost:5173/meridian/>.
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the dev server with hot reload |
+| `npm run build` | Build for production into `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `npm run lint` | Run ESLint |
